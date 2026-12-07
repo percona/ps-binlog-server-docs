@@ -152,7 +152,7 @@ The operation mode that is selected with the `list` command. The mode reads stor
 
 ### last_sequence_number
 
-A field in each binlog metadata file (for example, `binlog.000001.json`) that records the `sequence_number` value of the last GTID-class event written to that file. Percona Binary Log Server uses the field to keep `sequence_number` and `last_committed` monotonic across restarts when [`replication.rewrite`](configuration-reference.md#replicationrewrite-optional) is enabled. The value is `0` when no qualifying event has been written, or when storage was not created in GTID mode. The field is written by Percona Binary Log Server as new events arrive; manual edits serve no operational purpose.
+A field in each binlog metadata file (for example, `binlog.000001.json`) that records the `sequence_number` value of the last GTID-class event written to that file. Percona Binary Log Server uses the field to keep `sequence_number` and `last_committed` monotonic across restarts when [`replication.rewrite`](configuration-reference.md#replicationrewrite) is enabled. The value is `0` when no qualifying event has been written, or when storage was not created in GTID mode. The field is written by Percona Binary Log Server as new events arrive; manual edits serve no operational purpose.
 
 ### position-based replication
 

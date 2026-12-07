@@ -59,7 +59,7 @@ For the [decision matrix](use-with-operators.md#decision-matrix), the risks of s
 
 * Position-based or GTID-based replication modes
 
-* Optional [binlog rewriting](configuration-reference.md#replicationrewrite-optional) in GTID mode: replace the source's file boundaries with server-side rotation (`rewrite.file_size`) and a configurable base name (`rewrite.base_file_name`). Recommended for production behind a failover-capable topology — see [Failover and topology awareness](operational-behavior-reference.md#failover-and-topology-awareness)
+* [Binlog rewriting](configuration-reference.md#replicationrewrite) in GTID mode: replace the source's file boundaries with server-side rotation (`rewrite.file_size`) and a configurable base name (`rewrite.base_file_name`). Required in GTID mode. See [Failover and topology awareness](operational-behavior-reference.md#failover-and-topology-awareness)
 
 * Resume after restart from the last flushed position
 

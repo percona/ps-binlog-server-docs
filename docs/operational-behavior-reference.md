@@ -199,7 +199,7 @@ Implications by replication mode:
 
 Recommendations:
 
-1. Use `replication.mode: gtid` whenever the source can fail over. Also enable `replication.rewrite`. The `rewrite` setting decouples the stored archive's file layout from any individual node's binlog naming. Reserve `replication.mode: position` for single, never-promoted sources.
+1. Use `replication.mode: gtid` whenever the source can fail over. The `replication.rewrite` section is required in GTID mode. The `rewrite` setting decouples the stored archive's file layout from any individual node's binlog naming. Reserve `replication.mode: position` for single, never-promoted sources.
 
 2. Point `connection.host` (or `connection.dns_srv_name`) at a **write-tracking endpoint**, never at a fixed node IP. Examples:
 
@@ -215,7 +215,7 @@ Behavior described in this section comes directly from the implementation. See [
 
 ## Binlog rewriting internals
 
-When [`replication.rewrite`](configuration-reference.md#replicationrewrite-optional) is enabled, Percona Binary Log Server takes over several event-level decisions. The server still consumes the source's binlog stream. The server rewrites events to fit its own file layout and to preserve parallel-replication ordering.
+When [`replication.rewrite`](configuration-reference.md#replicationrewrite) is enabled, Percona Binary Log Server takes over several event-level decisions. The server still consumes the source's binlog stream. The server rewrites events to fit its own file layout and to preserve parallel-replication ordering.
 
 ### Generated file boundary events
 
