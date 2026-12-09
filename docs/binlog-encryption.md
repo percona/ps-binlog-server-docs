@@ -44,12 +44,14 @@ Storage encryption settings differ from [Transport Layer Security (TLS) for the 
 
 Cipher names are strings.
 
-The server reads key length and mode from substrings in the name when the server builds an encryption envelope.
+The server passes the name to OpenSSL. OpenSSL determines the key length and the mode of the cipher.
+
+The server accepts only ciphers with one of the following modes:
 
 | Part | Recognized values |
 |------|-------------------|
-| Key length token | `-128-`, `-192-`, `-256-` |
-| Mode suffix | `-ECB`, `-CBC`, `-CTR`, `-GCM` |
+| Key length | 128, 192, or 256 bits, as defined by the OpenSSL cipher |
+| Mode | `ECB`, `CBC`, `CTR`, `GCM` |
 
 Upstream samples often use the pattern `AES-<KEY_LENGTH>-<MODE>`:
 
@@ -83,13 +85,13 @@ Names that match that pattern:
 
 * `AES-256-GCM`
 
-The parser does not require an `AES` prefix.
+The name must be a cipher name that your OpenSSL build recognizes. The name does not require an `AES` prefix.
 
 Percona Binary Log Server has been tested with `AES`, `ARIA`, and `CAMELLIA`.
 
 Prefer `AES` for new deployments.
 
-An unrecognized key-length token or mode suffix causes an error when the server builds an encryption envelope.
+An unknown cipher name or an unsupported mode causes an error. The error messages are `unknown cipher name` and `unsupported cipher mode`. A keyring record with such a cipher fails with `unsupported cipher in keyring record`.
 
 ### KEK ciphers
 

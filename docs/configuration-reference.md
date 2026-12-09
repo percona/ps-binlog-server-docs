@@ -548,4 +548,6 @@ Fields (Type; Required):
 
 The server replaces an out-of-range value with the nearest limit. The server does not report an error.
 
+The server writes telemetry reports only in `pull` mode. The other commands never write telemetry. A write failure, such as a missing or non-writable directory, is logged as a warning and does not affect replication.
+
 Defined in the upstream [telemetry_config.hpp](https://github.com/Percona-Lab/percona-binlog-server/blob/main/src/binsrv/telemetry_config.hpp).

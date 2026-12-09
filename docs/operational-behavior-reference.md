@@ -50,15 +50,19 @@ Leftover temporary objects:
 
 * For each such object, the server writes a `warning` message to the log.
 
-* In `fetch` and `pull` (streaming modes), the server deletes those temporary objects.
+* In `fetch`, `pull`, and `purge_binlogs`, the server deletes those temporary objects.
 
-* In other commands (`list`, `search_by_timestamp`, `search_by_gtid_set`, `purge_binlogs`), the server leaves the objects in place and does not treat them as binlog files.
+* In read-only commands (`list`, `search_by_timestamp`, `search_by_gtid_set`), the server leaves the objects in place and does not treat them as binlog files.
 
 Size mismatch on the current binlog:
 
-* The server compares the actual size of the latest (current) binlog object with the `size` field in that file's sidecar metadata.
+* The server compares the actual size of each binlog object with the `size` field in that file's sidecar metadata.
 
-* If the object is larger than the recorded `size`, the server truncates the object to the metadata size and writes a `warning` to the log.
+* If the latest (current) binlog object is larger than the recorded `size`, the server truncates the object to the metadata size and writes a `warning` to the log.
+
+* If an older binlog object does not match the recorded `size`, the server does not repair the file. The server reports an error.
+
+* If the recorded `size` is larger than the actual object size, the server cannot recover. The server reports an error.
 
 * On the `file` backend, truncate is a local resize.
 
@@ -175,7 +179,7 @@ Pull mode: non-recoverable errors. Any error that is not in the "retry after idl
 
 ### Best practice: `idle_time`
 
-In pull mode, `replication.idle_time` is the only delay between reconnect attempts. The retry loop applies no backoff. During a partition or a source outage, the process retries every `idle_time` seconds. A short value (the default is 10) produces a high rate of connection attempts. In cloud environments, a high rate of connection attempts can trigger rate limiting, connection caps, or circuit breakers on the source or on intermediate infrastructure such as load balancers, proxies, and security controls. The client may also be temporarily blocked. Choose an `idle_time` value that is high enough to avoid overloading the source during an outage. A typical value is 30 to 60 seconds or more when the source sits behind cloud infrastructure or rate limiters. The 10-second default is often too aggressive for production. Consider 30 seconds or 60 seconds unless you need faster retries for a specific reason. Monitor and alert on repeated reconnect cycles or process exits so that you can respond to source or network issues.
+In pull mode, `replication.idle_time` is the only delay between reconnect attempts. The retry loop applies no backoff. During a partition or a source outage, the process retries every `idle_time` seconds. A short value (for example, 10 seconds) produces a high rate of connection attempts. In cloud environments, a high rate of connection attempts can trigger rate limiting, connection caps, or circuit breakers on the source or on intermediate infrastructure such as load balancers, proxies, and security controls. The client may also be temporarily blocked. Choose an `idle_time` value that is high enough to avoid overloading the source during an outage. A typical value is 30 to 60 seconds or more when the source sits behind cloud infrastructure or rate limiters. A value of 10 seconds is often too aggressive for production. Consider 30 seconds or 60 seconds unless you need faster retries for a specific reason. Monitor and alert on repeated reconnect cycles or process exits so that you can respond to source or network issues.
 
 ## Failover and topology awareness
 
