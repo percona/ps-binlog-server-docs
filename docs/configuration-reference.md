@@ -107,15 +107,22 @@ Every supported field appears in the template that follows. The binary expects p
 }
 ```
 
-Variable reference (production-ready template):
+## Variable reference
 
 Every variable is either Required or Optional. A Required variable means the JSON key must be present. An Optional variable means you can omit the key. The values in the template and in the Example column are examples only. If you omit an Optional key, the example value is not used as a default. Only the `telemetry` section defines built-in defaults. The `telemetry` section describes them. For the authoritative definitions, see the upstream headers `src/binsrv/instance_config.hpp`, `src/binsrv/logger_config.hpp`, `src/easymysql/connection_config.hpp`, `src/binsrv/replication_config.hpp`, `src/binsrv/rewrite_config.hpp`, `src/binsrv/replication_source_config.hpp`, `src/binsrv/telemetry_config.hpp`, `src/binsrv/keyring_config.hpp`, `src/binsrv/encryption_config.hpp`, and `src/binsrv/storage_config.hpp`.
+
+### Instance and logger variables
 
 | Section | Variable | Type | Required | Example | Description |
 |---------|----------|------|----------|---------|-------------|
 | instance | `local_settings_path` | String | Yes | `/var/lib/binlog-server/settings` | Path to an existing directory for local settings. The server stores the instance ID in this directory. |
 | logger | `level` | String | Yes | `info` | Minimum log severity: `trace`, `debug`, `info`, `warning`, `error`, `fatal`. Use `info` or `warning` in production. |
 | logger | `file` | String | Yes | `""` | Log file path. Use `""` to log to stdout. |
+
+### Connection variables
+
+| Section | Variable | Type | Required | Example | Description |
+|---------|----------|------|----------|---------|-------------|
 | connection | `host` | String | No (use `host`+`port` or `dns_srv_name`) | `127.0.0.1` | Source server host. Use an IP address or a host name. The server can be MySQL or MySQL-compatible. Use `127.0.0.1` for a TCP connection, not `localhost`. |
 | connection | `port` | Int | No (use `host`+`port` or `dns_srv_name`) | `3306` | Source server port (for example 3306). |
 | connection | `dns_srv_name` | String | No (use `host`+`port` or `dns_srv_name`) | None | Alternative to `host` and `port`. Domain Name System (DNS) service (SRV) record name for host discovery. Do not combine with `host` or `port`. |
@@ -124,6 +131,11 @@ Every variable is either Required or Optional. A Required variable means the JSO
 | connection | `connect_timeout` | Int | Yes | `20` | Connection timeout in seconds. |
 | connection | `read_timeout` | Int | Yes | `60` | Read timeout in seconds. This value affects the graceful shutdown delay. |
 | connection | `write_timeout` | Int | Yes | `60` | Write timeout in seconds. |
+
+### Connection SSL and TLS variables
+
+| Section | Variable | Type | Required | Example | Description |
+|---------|----------|------|----------|---------|-------------|
 | connection.ssl | (section) | Object | No | None | Optional section. Omit the whole `ssl` object when Transport Layer Security (TLS) is not configured. |
 | connection.ssl | `mode` | String | Yes (within `ssl`) | `verify_identity` | Secure Sockets Layer (SSL) mode: `disabled`, `preferred`, `required`, `verify_ca`, `verify_identity`. |
 | connection.ssl | `ca` | String | No | `/etc/mysql/ca.pem` | Path to the trusted certificate authority (CA) certificate file. |
@@ -136,6 +148,11 @@ Every variable is either Required or Optional. A Required variable means the JSO
 | connection.tls | (section) | Object | No | None | Optional section. Omit the whole `tls` object when TLS 1.3 is not configured. |
 | connection.tls | `ciphersuites` | String | No | `<TLS_CIPHERSUITES>` | Allowed TLS 1.3 ciphersuites. |
 | connection.tls | `version` | String | No | `<TLS_VERSION>` | Allowed TLS protocol versions. |
+
+### Replication variables
+
+| Section | Variable | Type | Required | Example | Description |
+|---------|----------|------|----------|---------|-------------|
 | replication | `server_id` | Int | Yes | `42` | Replication client server ID (required by protocol). |
 | replication | `idle_time` | Int | Yes | `10` | Seconds to wait between reconnect attempts in `pull` mode. For tuning guidance, see [Best practice: idle_time](operational-behavior-reference.md#best-practice-idle_time). |
 | replication | `verify_checksum` | Boolean | Yes | `true` | When `true`, the client requests CRC32 and verifies event checksums. When `false`, the client requests NONE. The server supports only CRC32 and NONE, the same values as `binlog_checksum` on the source. See upstream `src/easymysql/connection.cpp`. |
@@ -143,6 +160,11 @@ Every variable is either Required or Optional. A Required variable means the JSO
 | replication.rewrite | (section) | Object | Yes when `mode` is `gtid` | None | Required when `replication.mode` is `gtid`. Not allowed when `mode` is `position`. |
 | replication.rewrite | `base_file_name` | String | Yes (within `rewrite`) | `binlog` | Base name for rewritten binlog files. |
 | replication.rewrite | `file_size` | String | Yes (within `rewrite`) | `128M` | Target size per rewritten file. |
+
+### Replication source variables
+
+| Section | Variable | Type | Required | Example | Description |
+|---------|----------|------|----------|---------|-------------|
 | replication_source | `port` | Int | Yes | `3307` | Port on which the listener accepts replica connections. Must be greater than 0. |
 | replication_source | `server_id` | Int | Yes | `142` | Server ID that the listener reports to replicas. |
 | replication_source | `server_uuid` | String | Yes | `00000000-0000-0000-0000-00000000008e` | Server UUID that the listener reports to replicas. Use the canonical 8-4-4-4-12 hexadecimal format. |
@@ -150,14 +172,29 @@ Every variable is either Required or Optional. A Required variable means the JSO
 | replication_source | `write_timeout` | Int | Yes | `60` | Write timeout in seconds. Must be greater than 0. |
 | replication_source | `require_secure_transport` | Boolean | Yes | `true` | When `true`, the listener accepts only secure connections and the `ssl` section is required. |
 | replication_source | `auth_rsa_private_key` | String | No | `/etc/mysql/source-rsa-private.pem` | Path to the RSA private key file. When `require_secure_transport` is `false` and you set this key, the value must not be empty. |
+
+### Replication source SSL and authentication variables
+
+| Section | Variable | Type | Required | Example | Description |
+|---------|----------|------|----------|---------|-------------|
 | replication_source.ssl | (section) | Object | No (required when `require_secure_transport` is `true`) | None | Server certificate settings for the listener. |
 | replication_source.ssl | `cert` | String | Yes (within `ssl`) | `/etc/mysql/source-cert.pem` | Path to the listener certificate file. |
 | replication_source.ssl | `key` | String | Yes (within `ssl`) | `/etc/mysql/source-key.pem` | Path to the listener private key file. |
 | replication_source.authentication | `user` | String | Yes | `rpl_user` | User name that replicas use to connect to the listener. Must not be empty. |
 | replication_source.authentication | `password` | String | Yes | `rpl_password` | Password for `user`. Must not be empty. |
 | replication_source.authentication | `plugin` | String | Yes | `caching_sha2_password` | Authentication plugin. The only supported value is `caching_sha2_password`. |
+
+### Keyring variables
+
+| Section | Variable | Type | Required | Example | Description |
+|---------|----------|------|----------|---------|-------------|
 | keyring | (section) | Object | No | None | Optional section. Required when storage already has encrypted files or when `storage.encryption` is present. See [Binlog storage encryption](binlog-encryption.md). |
 | keyring | `uri` | String | Yes (within `keyring`) | `file:///var/lib/pbs/keyring/keyring_data.json` | URI of the keyring JSON file. The only supported scheme is `file://` on the local filesystem. |
+
+### Storage variables
+
+| Section | Variable | Type | Required | Example | Description |
+|---------|----------|------|----------|---------|-------------|
 | storage | `backend` | String | Yes | `file` | `file` or `s3`. |
 | storage | `uri` | String | Yes | `file:///var/lib/binlog-server/data` | Storage Uniform Resource Identifier (URI). The format depends on the backend. See [Storage Reference](storage-reference.md). |
 | storage | `fs_buffer_directory` | String | No | `/var/lib/binlog-server/buffer` | Local staging directory for S3 uploads (not the checkpointing buffer for unflushed events, which live in the in-memory event buffer). Data enters this directory only when a flush occurs: the server writes the flushed bytes to a UUID-named temporary file and immediately uploads the cumulative S3 object from that file. When omitted, the server creates a UUID-named subdirectory under the OS temporary directory (`$TMPDIR`, or `/tmp` on Linux when unset) and removes that subdirectory at clean shutdown. A `fs_buffer_directory` set explicitly is never deleted by the server. Set this field explicitly to choose a stable, predictable location. |
@@ -167,6 +204,11 @@ Every variable is either Required or Optional. A Required variable means the JSO
 | storage.encryption | `format` | String | Yes (within `encryption`) | `generic` | Encryption format. The only supported value is `generic`. |
 | storage.encryption | `kek_id` | String | Yes (within `encryption`) | None | ID of the key-encryption key (KEK) in the keyring. The ID must exist in the keyring file. |
 | storage.encryption | `cipher` | String | Yes (within `encryption`) | `AES-256-CTR` | Cipher name for binlog file data encryption. Must be a CTR mode cipher. |
+
+### Telemetry variables
+
+| Section | Variable | Type | Required | Example | Description |
+|---------|----------|------|----------|---------|-------------|
 | telemetry | (section) | Object | No | None | Optional section. Omit the whole `telemetry` object to use the defaults. |
 | telemetry | `enabled` | Boolean | No | `true` | Enables telemetry reports. The default is `true`. |
 | telemetry | `path` | String | No | `/usr/local/percona/telemetry/pbs` | Path where the server writes telemetry reports. The default is `/usr/local/percona/telemetry/pbs`. |
