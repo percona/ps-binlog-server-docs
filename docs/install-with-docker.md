@@ -56,14 +56,14 @@ The default value is 2,592,000 seconds (30 days). If you shorten this value, mak
 
 ## Image
 
-The image is published on Docker Hub as [`perconalab/percona-binlog-server`](https://hub.docker.com/r/perconalab/percona-binlog-server). You can pull the `latest` tag, a major-minor tag (for example, `0.4`), or an exact patch tag (for example, `0.4.1`). Multi-architecture manifests cover both `amd64` and `arm64`.
+The image is published on Docker Hub as [`perconalab/percona-binlog-server`](https://hub.docker.com/r/perconalab/percona-binlog-server). You can pull the `latest` tag, a major-minor tag (for example, `0.5`), or an exact patch tag (for example, `0.5.0`). Multi-architecture manifests cover both `amd64` and `arm64`.
 
 ```bash
 docker pull perconalab/percona-binlog-server:latest
 ```
 
 ```bash
-docker pull perconalab/percona-binlog-server:0.4.1
+docker pull perconalab/percona-binlog-server:0.5.0
 ```
 
 ## In-container paths used in this page
@@ -128,7 +128,7 @@ docker run -d --name binlog-server \
   -v "$(pwd)/config.json:/etc/binlog-server/config.json:ro" \
   -v /srv/binlogs:/var/lib/binlog-server/data \
   -v /var/log/binlog-server:/var/log/binlog-server \
-  perconalab/percona-binlog-server:0.4.1 \
+  perconalab/percona-binlog-server:0.5.0 \
   binlog_server pull /etc/binlog-server/config.json
 ```
 
@@ -237,7 +237,7 @@ When `logger.file` is a path such as `/var/log/binlog-server/binsrv.log`, the to
 Pull the target tag, stop and remove the container, and then start the container again with the same volumes and command. The subsequent run uses the storage metadata to continue from the position where the previous run stopped.
 
 ```bash
-docker pull perconalab/percona-binlog-server:0.4.1
+docker pull perconalab/percona-binlog-server:0.5.0
 docker stop binlog-server
 docker rm binlog-server
 docker run -d --name binlog-server \
@@ -247,7 +247,7 @@ docker run -d --name binlog-server \
   -v "$(pwd)/config.json:/etc/binlog-server/config.json:ro" \
   -v /srv/binlogs:/var/lib/binlog-server/data \
   -v /var/log/binlog-server:/var/log/binlog-server \
-  perconalab/percona-binlog-server:0.4.1 \
+  perconalab/percona-binlog-server:0.5.0 \
   binlog_server pull /etc/binlog-server/config.json
 ```
 
@@ -260,7 +260,7 @@ AWS credentials must live inside `config.json` (in `storage.uri`) — see the pr
 ```yaml
 services:
   binlog-server:
-    image: perconalab/percona-binlog-server:0.4.1
+    image: perconalab/percona-binlog-server:0.5.0
     command: ["binlog_server", "pull", "/etc/binlog-server/config.json"]
     restart: unless-stopped
     stop_signal: SIGTERM

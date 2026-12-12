@@ -206,6 +206,16 @@ Keep `keyring` when existing files in that storage still have encryption metadat
 
     You can omit `storage.encryption` later so that new files are written without encryption, as long as `keyring` remains configured for existing encrypted files.
 
+!!! note "Changes between restarts"
+
+    You can change `storage.encryption.kek_id` or `storage.encryption.cipher` between restarts.
+
+    You can also add or remove the whole `storage.encryption` section between restarts.
+
+    The change takes effect only for binlog files that the server creates after the restart.
+
+    Existing binlog files keep their original encryption settings.
+
 ## Generate key-encryption keys
 
 Do not copy sample `data_hex` values from documentation or from sample files in the source tree.
@@ -323,7 +333,7 @@ A user who can read the keyring and the encrypted binlogs can recover the data.
 
 ## What stays in plaintext
 
-The following objects stay in plaintext and remain sensitive:
+The following objects stay in plaintext in the storage:
 
 | Object | Examples of exposed data |
 |--------|--------------------------|
@@ -331,12 +341,17 @@ The following objects stay in plaintext and remain sensitive:
 | Sidecar metadata `<BINLOG_NAME>.json` | File size, timestamps, Global Transaction Identifier (GTID) sets, `kek_id`, data cipher name, IVs, wrapped file key material, Authenticated Encryption with Associated Data (AEAD) tags |
 | `binlog.index` | Ordered list of binlog file names |
 | Object names and paths | Binlog file names, storage URI prefixes, S3 keys |
+
+The following instance-local data is not part of the storage:
+
+| Object | Examples of exposed data |
+|--------|--------------------------|
 | Keyring JSON file | Key IDs, KEK cipher names, KEK `data_hex` values |
 | Logger output | Encryption format, keyring URI, key IDs, active KEK description |
 
-Treat metadata, index files, logs, and the keyring as sensitive.
+Treat only the keyring JSON file as sensitive.
 
-Restrict filesystem or object-storage access to those objects.
+Restrict filesystem access to the keyring JSON file.
 
 ## Decrypt operations and missing KEK errors
 

@@ -4,7 +4,7 @@ Build from source when you need to compile, debug, package, or patch the binary 
 
 ## Build requirements
 
-You build the project with CMake and a supported compiler. The dependency versions in this section match the latest release tag, [`pbs-0.4.1`](https://github.com/Percona-Lab/percona-binlog-server/releases/tag/pbs-0.4.1). For other tags, check the upstream `CMakeLists.txt` for that tag.
+You build the project with CMake and a supported compiler. The dependency versions in this section match the latest release tag, [`pbs-0.5.0`](https://github.com/Percona-Lab/percona-binlog-server/tree/pbs-0.5.0). For other tags, check the upstream `CMakeLists.txt` for that tag.
 
 You need the following dependencies:
 
@@ -18,7 +18,7 @@ You need the following dependencies:
 
 * libcurl 8.6.0 or later
 
-* OpenSSL (the `OpenSSL::Crypto` library used by storage encryption)
+* OpenSSL (the `OpenSSL::Crypto` library for storage encryption and the `OpenSSL::SSL` library for TLS connections to the listener)
 
 * AWS SDK for C++ 1.11.774
 
@@ -34,7 +34,7 @@ cd ws
 Clone the upstream repository at the release tag that you want to build. Then create a local branch so the working tree is not in detached HEAD.
 
 ```bash
-git clone -b pbs-0.4.1 https://github.com/Percona-Lab/percona-binlog-server.git
+git clone -b pbs-0.5.0 https://github.com/Percona-Lab/percona-binlog-server.git
 cd percona-binlog-server
 git switch -c required_release
 cd ..
@@ -107,4 +107,4 @@ Source project: [Percona Binary Log Server README](https://github.com/Percona-La
 
 ### Version pins and troubleshooting
 
-The upstream `CMakeLists.txt` pins exact Boost and AWS SDK versions through `find_package`. If your build fails because of a version mismatch, confirm that the source tree is at the tag that you intend to build (`git status` and `git describe --tags`) and use the branches and tags shown in the Boost and AWS SDK sections. The pins differ across release tags. For the active pins, check `CMakeLists.txt` at the tag you build (for example, [`pbs-0.4.1/CMakeLists.txt`](https://github.com/Percona-Lab/percona-binlog-server/blob/pbs-0.4.1/CMakeLists.txt)).
+The upstream `CMakeLists.txt` pins exact Boost and AWS SDK versions through `find_package`. If your build fails because of a version mismatch, confirm that the source tree is at the tag that you intend to build (`git status` and `git describe --tags`) and use the branches and tags shown in the Boost and AWS SDK sections. The pins differ across release tags. For the active pins, check `CMakeLists.txt` at the tag you build (for example, [`pbs-0.5.0/CMakeLists.txt`](https://github.com/Percona-Lab/percona-binlog-server/blob/pbs-0.5.0/CMakeLists.txt)).
