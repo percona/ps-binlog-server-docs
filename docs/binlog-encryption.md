@@ -216,6 +216,14 @@ Keep `keyring` when existing files in that storage still have encryption metadat
 
     Existing binlog files keep their original encryption settings.
 
+!!! important "Encryption applies to later binlog files only"
+
+    After you enable encryption, `fetch` and `pull` encrypt only the binlog files that the server writes later.
+
+    Existing binlog files in storage stay unencrypted. This includes any partially written binlog file.
+
+    You can disable encryption later. The server then writes later binlog files without encryption. Keep the `keyring` section to read the files that are already encrypted.
+
 ## Generate key-encryption keys
 
 Do not copy sample `data_hex` values from documentation or from sample files in the source tree.
