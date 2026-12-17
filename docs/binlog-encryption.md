@@ -226,11 +226,11 @@ Keep `keyring` when existing files in that storage still have encryption metadat
 
 To write later binlog files without encryption:
 
-1. Remove the `storage.encryption` section from the configuration file
+1. Stop a long-running `pull` process if one is active
 
-2. Keep the `keyring` section in the configuration file
+2. Remove the `storage.encryption` section from the configuration file
 
-3. Stop a long-running `pull` process if one is active
+3. Keep the `keyring` section in the configuration file
 
 4. Start `fetch` or `pull` again with the same `<PATH_TO_CONFIG.json>`
 
