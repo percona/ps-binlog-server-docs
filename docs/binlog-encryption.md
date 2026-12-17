@@ -222,7 +222,23 @@ Keep `keyring` when existing files in that storage still have encryption metadat
 
     Existing binlog files in storage stay unencrypted. This includes any partially written binlog file.
 
-    You can disable encryption later. The server then writes later binlog files without encryption. Keep the `keyring` section to read the files that are already encrypted.
+## Disable encryption
+
+To write later binlog files without encryption:
+
+1. Remove the `storage.encryption` section from the configuration file
+
+2. Keep the `keyring` section in the configuration file
+
+3. Stop a long-running `pull` process if one is active
+
+4. Start `fetch` or `pull` again with the same `<PATH_TO_CONFIG.json>`
+
+The server writes binlog files that it creates after the restart without encryption.
+
+Existing encrypted binlog files stay encrypted. The server needs the `keyring` section to read these files.
+
+Do not remove `keyring` while any retained binlog file has an `encryption` object in its sidecar metadata.
 
 ## Generate key-encryption keys
 
