@@ -18,7 +18,7 @@ How partial writes are prevented:
 
 * The server parses transaction boundaries in the binlog stream. The server uses GTID log events, in particular the `transaction_length` field values. A flush happens only after a complete transaction has arrived.
 
-* When `replication.verify_checksum` is enabled, the server verifies binlog event checksums before writing. The source controls the algorithm. The `binlog_checksum` variable defaults to `CRC32`, the 32-bit cyclic redundancy check. Set the variable to `NONE` to disable checksums. The server verifies events with the algorithm that the source uses. The server accepts only the two algorithms that the source exposes: `CRC32` and `NONE`. Before the switch to replication, the client sets `@source_binlog_checksum` and `@master_binlog_checksum` to match `verify_checksum`. Verification detects corruption early and prevents the server from storing bad data. For details, see `easymysql/connection.cpp` in [Percona-Lab/percona-binlog-server](https://github.com/Percona-Lab/percona-binlog-server).
+* When `replication.verify_checksum` is enabled, the server verifies binlog event checksums before writing. The source controls the algorithm. The `binlog_checksum` variable defaults to `CRC32`, the 32-bit cyclic redundancy check. Set the variable to `NONE` to disable checksums. The server verifies events with the algorithm that the source uses. The server accepts only the two algorithms that the source exposes: `CRC32` and `NONE`. Before the switch to replication, the client sets `@source_binlog_checksum` and `@master_binlog_checksum` to match `verify_checksum`. Verification detects corruption early and prevents the server from storing bad data. For details, see `easymysql/connection.cpp` in [percona/percona-binlog-server](https://github.com/percona/percona-binlog-server).
 
 * Some implementation details, such as write-ahead buffers, are internal. The guarantee is that flushed transactions remain complete. After a hard kill, the next start repairs leftover `*.tmp` objects and a size mismatch on the current binlog file. See [Automatic storage recovery](#automatic-storage-recovery).
 
@@ -28,7 +28,7 @@ If the process is killed mid-stream, for example with `kill -9`, the last flushe
 
 The server keeps no local database. The server uses no SQLite database and no hidden state file. All information that defines the resume position lives in the configured backend. The backend is a local directory or Amazon Simple Storage Service (S3). This design provides a single source of truth. The backend holds the binlog data, the metadata that describes the resume position, and the search indexes.
 
-The following items show where each piece lives. For the code, see `storage.hpp` and `storage.cpp` in [Percona-Lab/percona-binlog-server](https://github.com/Percona-Lab/percona-binlog-server).
+The following items show where each piece lives. For the code, see `storage.hpp` and `storage.cpp` in [percona/percona-binlog-server](https://github.com/percona/percona-binlog-server).
 
 * Top-level replication mode. A single `metadata.json` file at the storage root records the replication mode (`position` or `gtid`). The server loads `metadata.json` first when storage is not empty.
 
@@ -74,7 +74,7 @@ Size mismatch on the current binlog:
 
 A forced stop can still drop unflushed transactions. Automatic recovery restores index and object consistency around the last flushed transaction. Automatic recovery does not reconstruct discarded work in progress.
 
-See `storage.cpp` in [Percona-Lab/percona-binlog-server](https://github.com/Percona-Lab/percona-binlog-server).
+See `storage.cpp` in [percona/percona-binlog-server](https://github.com/percona/percona-binlog-server).
 
 ## Metadata files (JSON schema and how to use them)
 
@@ -140,6 +140,12 @@ In GTID-based replication mode (`replication.mode: gtid`), the server computes t
 
 For details, see [Where the resume position is stored](#where-the-resume-position-is-stored). The server needs no manual bookkeeping, no local database, and no hidden local state.
 
+When `replication.rewrite` is enabled, every run starts a new binlog file when it receives the first transaction. This rule applies even when the last file is smaller than `rewrite.file_size`. The server never appends to a binlog file that contains events after a restart, because the file can already end with a `ROTATE` event.
+
+When the process stops in a controlled way, the server closes the current file with a `STOP` event. A graceful shutdown is an example. A new file that has no complete transaction is the exception. The server leaves the file empty and the next run continues the file.
+
+After a crash, the last file can end without a `ROTATE` or a `STOP` event.
+
 When `replication.rewrite` is enabled, the server also restores `last_sequence_number` from the most recent binlog metadata file on restart. The restored value seeds the rewrite logic. As a result, `sequence_number` and `last_committed` in later rewritten GTID-class events remain monotonic across the restart. This behavior keeps the rewritten archive consumable by parallel-replication replicas.
 
 ## Graceful shutdown
@@ -173,7 +179,7 @@ Under systemd, set `TimeoutStopSec` long enough for a graceful flush. Use at lea
 
 ## Network failure and reconnect behavior
 
-The response of the server to a network failure or an unreachable source depends on the operation mode. The response also depends on where the failure occurs. This behavior comes directly from the implementation. See [Percona-Lab/percona-binlog-server](https://github.com/Percona-Lab/percona-binlog-server).
+The response of the server to a network failure or an unreachable source depends on the operation mode. The response also depends on where the failure occurs. This behavior comes directly from the implementation. See [percona/percona-binlog-server](https://github.com/percona/percona-binlog-server).
 
 ### Fetch mode
 
@@ -265,7 +271,7 @@ Recommendations:
 
 * Alert on the absence of stored progress, not on TCP reachability. The server can reconnect successfully to a stale or read-only node and appear "healthy" while no transactions are archived. Use the `max_timestamp` of the latest stored binlog as the source of truth for liveness. You can also use the staleness alert in [Setting an alert when "binlog lag" exceeds a threshold](operations.md#setting-an-alert-when-binlog-lag-exceeds-a-threshold).
 
-This behavior comes directly from the implementation. For the connection and pull loop, see `src/app.cpp` and `src/easymysql/connection.cpp` in [Percona-Lab/percona-binlog-server](https://github.com/Percona-Lab/percona-binlog-server).
+This behavior comes directly from the implementation. For the connection and pull loop, see `src/app.cpp` and `src/easymysql/connection.cpp` in [percona/percona-binlog-server](https://github.com/percona/percona-binlog-server).
 
 ## Binlog rewriting internals
 
@@ -311,7 +317,7 @@ The constraint exists because the rewrite recomputes `transaction_length` based 
 
 ## Impact on the primary, memory footprint, and internal flow
 
-Database administrators want to know whether a slow or failing consumer can block the primary. An example of a slow consumer is an S3 region that is temporarily degraded. This section comes from the implementation. See [Percona-Lab/percona-binlog-server](https://github.com/Percona-Lab/percona-binlog-server).
+Database administrators want to know whether a slow or failing consumer can block the primary. An example of a slow consumer is an S3 region that is temporarily degraded. This section comes from the implementation. See [percona/percona-binlog-server](https://github.com/percona/percona-binlog-server).
 
 ### Can the server block the primary?
 

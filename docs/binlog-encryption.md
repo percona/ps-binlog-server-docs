@@ -303,6 +303,8 @@ The only supported URI scheme is `file://`.
 | `keys[].cipher` | Symmetric cipher for this key. The mode must be `ECB`, `CBC`, `CTR`, or `GCM`. The server uses this cipher to wrap file keys. |
 | `keys[].data_hex` | Key material as a hexadecimal string. Length must match the cipher name. The server validates that length at startup. See [Generate key-encryption keys](#generate-key-encryption-keys). |
 
+The server validates the whole keyring file when it loads the file. One invalid record makes the keyring unusable. Invalid records include an unsupported cipher, a key length that does not match the cipher, and a duplicate `id`. This rule applies even when the record is not the one in `storage.encryption.kek_id` or in an existing encrypted binlog file. The rule makes mistakes visible during key rotation.
+
 ## Keyring file permissions
 
 The keyring file stores key material in plaintext JSON.

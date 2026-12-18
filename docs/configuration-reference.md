@@ -295,7 +295,7 @@ Fields:
 
 * `local_settings_path`: Required string. Path to a directory for local settings. The directory must exist. The server stores the instance ID in this directory.
 
-Defined in the upstream [instance_config.hpp](https://github.com/Percona-Lab/percona-binlog-server/blob/main/src/binsrv/instance_config.hpp).
+Defined in the upstream [instance_config.hpp](https://github.com/percona/percona-binlog-server/blob/main/src/binsrv/instance_config.hpp).
 
 ## `logger`
 
@@ -415,7 +415,7 @@ Fields:
 
 * `idle_time`: Required integer. Sleep time in seconds between reconnect attempts in `pull` mode. For tuning guidance, see [Best practice: idle_time](operational-behavior-reference.md#best-practice-idle_time) in Core behavior.
 
-* `verify_checksum`: Required Boolean. When `true`, the client requests CRC32 and the server verifies event checksums before writing. When `false`, the client requests NONE. The server supports only these two algorithms, the same values as `binlog_checksum` on the source. For the code, see `src/easymysql/connection.cpp` (`set_binlog_checksum`) in [Percona-Lab/percona-binlog-server](https://github.com/Percona-Lab/percona-binlog-server).
+* `verify_checksum`: Required Boolean. When `true`, the client requests CRC32 and the server verifies event checksums before writing. When `false`, the client requests NONE. The server supports only these two algorithms, the same values as `binlog_checksum` on the source. For the code, see `src/easymysql/connection.cpp` (`set_binlog_checksum`) in [percona/percona-binlog-server](https://github.com/percona/percona-binlog-server).
 
 * `mode`: Required string. `position` or `gtid`. The upstream sample `main_config.json` uses `gtid`.
 
@@ -452,11 +452,11 @@ The persisted value keeps the other values monotonic across server restarts. A r
 
 Fields:
 
-* `base_file_name`: Required string within `rewrite`. Base name for rewritten binlog files. For example, `binlog` produces `binlog.000001`, `binlog.000002`, and so on.
+* `base_file_name`: Required string within `rewrite`. Base name for rewritten binlog files. For example, `binlog` produces `binlog.000001`, `binlog.000002`, and so on. When the storage is not empty, the value must match the base name of the binlog files in the storage. Otherwise, the server refuses to use the storage. When you continue to use a `gtid` storage that an older version created without `rewrite`, set this value to the base name of the files from the source server, for example `binlog`.
 
 * `file_size`: Required string within `rewrite`. Target size per rewritten file, with an optional suffix, for example `128M` or `1G`. The server rotates to the next file when the current file reaches `file_size`. The minimum accepted value is 1024 bytes.
 
-Defined in the upstream [replication_config.hpp](https://github.com/Percona-Lab/percona-binlog-server/blob/main/src/binsrv/replication_config.hpp) and [rewrite_config.hpp](https://github.com/Percona-Lab/percona-binlog-server/blob/main/src/binsrv/rewrite_config.hpp).
+Defined in the upstream [replication_config.hpp](https://github.com/percona/percona-binlog-server/blob/main/src/binsrv/replication_config.hpp) and [rewrite_config.hpp](https://github.com/percona/percona-binlog-server/blob/main/src/binsrv/rewrite_config.hpp).
 
 ## `replication_source`
 
@@ -498,7 +498,7 @@ Fields of `replication_source.authentication`:
 
 * `plugin`: Required string. Authentication plugin. The only supported value is `caching_sha2_password`.
 
-Defined in the upstream [replication_source_config.hpp](https://github.com/Percona-Lab/percona-binlog-server/blob/main/src/binsrv/replication_source_config.hpp).
+Defined in the upstream [replication_source_config.hpp](https://github.com/percona/percona-binlog-server/blob/main/src/binsrv/replication_source_config.hpp).
 
 ## `keyring` (optional)
 
@@ -520,7 +520,7 @@ Example:
 }
 ```
 
-Defined in the upstream [keyring_config.hpp](https://github.com/Percona-Lab/percona-binlog-server/blob/main/src/binsrv/keyring_config.hpp).
+Defined in the upstream [keyring_config.hpp](https://github.com/percona/percona-binlog-server/blob/main/src/binsrv/keyring_config.hpp).
 
 For the keyring file format, permissions, and validation rules, see [Binlog storage encryption](binlog-encryption.md).
 
@@ -540,7 +540,7 @@ Fields:
 
     When you omit the setting, the server creates a UUID-named subdirectory under the operating system temporary directory. The directory is `$TMPDIR`, or `/tmp` on Linux when `$TMPDIR` is unset. The server removes the subdirectory at clean shutdown. The path therefore changes on every run. The server uses an explicitly set `fs_buffer_directory` as-is and never deletes the directory.
 
-    Set this field explicitly in production. The buffer then lives in a stable, predictable, and disk-safe location. For the code, see `src/binsrv/s3_storage_backend.cpp` in [Percona-Lab/percona-binlog-server](https://github.com/Percona-Lab/percona-binlog-server).
+    Set this field explicitly in production. The buffer then lives in a stable, predictable, and disk-safe location. For the code, see `src/binsrv/s3_storage_backend.cpp` in [percona/percona-binlog-server](https://github.com/percona/percona-binlog-server).
 
 * `checkpoint_size`: Optional string. Buffered byte threshold that triggers a flush. The value is a string with an optional suffix, for example `128M` or `1G`. Omit the key, or set the value to `0`, to disable size-based checkpointing.
 
@@ -600,14 +600,24 @@ Fields:
 
 * `path`: Optional string. Path where the server writes telemetry reports. The default is `/usr/local/percona/telemetry/pbs`.
 
-* `grace_interval`: Optional string. Grace interval, with an optional suffix, for example `5m`. The default is 300 seconds. The server limits the value to the range 20 seconds to 2 days.
+* `grace_interval`: Optional string. Delay between the start of `pull` and the first report, with an optional suffix, for example `5m`. The default is 300 seconds. The server limits the value to the range 20 seconds to 2 days.
 
 * `scrape_interval`: Optional string. Interval between telemetry reports, with an optional suffix, for example `1d`. The default is 1 day. The server limits the value to the range 10 seconds to 7 days.
 
-* `history_keep_interval`: Optional string. Time to keep telemetry history, with an optional suffix, for example `7d`. The default is 7 days. The server limits the value to the range 60 seconds to 7 days.
+* `history_keep_interval`: Optional string. Time to keep reports that this process wrote in `path`, with an optional suffix, for example `7d`. The default is 7 days. The server limits the value to the range 60 seconds to 7 days. The server removes reports that other processes left in `path` after 7 days, regardless of this value.
+
+The interval parameters use an integer with an optional suffix: `s`, `m`, `h`, or `d`.
 
 The server replaces an out-of-range value with the nearest limit. The server does not report an error.
 
+Each report is a small JSON file with the following fields:
+
+* `db_instance_id`: The instance ID that the server stores in `instance.local_settings_path`
+
+* `pillar_version`: The version of Percona Binary Log Server
+
+* `uptime`: The number of whole seconds since the server started, as a JSON string
+
 The server writes telemetry reports only in `pull` mode. The other commands never write telemetry. A write failure, such as a missing or non-writable directory, is logged as a warning and does not affect replication.
 
-Defined in the upstream [telemetry_config.hpp](https://github.com/Percona-Lab/percona-binlog-server/blob/main/src/binsrv/telemetry_config.hpp).
+Defined in the upstream [telemetry_config.hpp](https://github.com/percona/percona-binlog-server/blob/main/src/binsrv/telemetry_config.hpp).

@@ -88,7 +88,9 @@ A dump is blocking or non-blocking:
 
 * A blocking dump stays open at the end of the archive. The listener sends new events as `pull` stores them.
 
-* A non-blocking dump ends at the end of the archive. A client requests this behavior with the non-blocking flag or with a server ID of 0.
+* A non-blocking dump ends at the end of the archive. A client requests this behavior with the non-blocking flag or with a server ID of 0. For example, use `mysqlbinlog --stop-never --connection-server-id=0`.
+
+The listener never uses the server ID of the client to filter events. Filtering with `mysqlbinlog --server-id=<N>` happens on the client side.
 
 While a blocking dump waits for events, the listener sends `HEARTBEAT_LOG_EVENT_V2` events. The client sets the period with `SET @source_heartbeat_period`. A period of 0 disables heartbeats.
 

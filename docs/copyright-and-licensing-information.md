@@ -10,7 +10,7 @@ The documentation uses the [Creative Commons Attribution 4.0 International Licen
 
 Percona Binary Log Server uses version 2 of the GNU General Public License (GPLv2).
 
-See the [LICENSE](https://github.com/Percona-Lab/percona-binlog-server/blob/main/LICENSE) file in the product repository.
+See the [LICENSE](https://github.com/percona/percona-binlog-server/blob/main/LICENSE) file in the product repository.
 
 Percona does not require copyright assignment.
 
