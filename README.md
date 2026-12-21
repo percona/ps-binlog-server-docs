@@ -26,7 +26,7 @@ The repository serves as the central hub for user guides, operational manuals, a
 
 ## How to Use These Docs
 
-If you are looking for the software itself, please visit the [main repository](https://github.com/Percona-Lab/percona-binlog-server).
+If you are looking for the software itself, please visit the [main repository](https://github.com/percona/percona-binlog-server).
 
 The documentation is typically written in Markdown. You can browse the files directly here on GitHub or follow the links in our [Resources](#resources) section for rendered versions.
 
@@ -44,7 +44,7 @@ We encourage contributions to improve the quality of our documentation! To contr
 
 Please review the [Contributing Guide](contributing.md) and the [Code of Conduct](code-of-conduct.md) before submitting changes.
 
-If you find a bug in the documentation or have a feature request for the tool itself, please use the [Jira issue tracker](https://jira.percona.com) or the [GitHub Issues](https://github.com/Percona-Lab/percona-binlog-server/issues) page.
+If you find a bug in the documentation or have a feature request for the tool itself, please use the [Jira issue tracker](https://jira.percona.com) or the [GitHub Issues](https://github.com/percona/percona-binlog-server/issues) page.
 
 ## License
 
@@ -52,7 +52,7 @@ Percona Binary Log Server documentation is licensed under a [Creative Commons At
 
 ## Resources
 
-* Main Repository: [Percona-Lab/percona-binlog-server](https://github.com/Percona-Lab/percona-binlog-server)
+* Main Repository: [percona/percona-binlog-server](https://github.com/percona/percona-binlog-server)
 * Community Forum: [Percona Community Forum](https://forums.percona.com/)
 * Blog Posts: [Percona Database Performance Blog](https://www.percona.com/blog)
 
